@@ -1,4 +1,4 @@
-# 找找看（zhaozhaokan）v0.1.1
+# 找找看（zhaozhaokan）v0.1.5
 
 仿照 [zhaoju1.com](https://zhaoju1.com/)（找剧AI）资源、B 站风格 UI 实现的 Android 原生在线视频客户端。纯 Java + 原生控件，不依赖 AndroidX / Gradle。
 
@@ -16,9 +16,9 @@
 |---|---|
 | ![播放器](docs/screenshots/player.png) | ![搜索](docs/screenshots/search.png) |
 
-## 功能（v0.1.1）
+## 功能（v0.1.5）
 
-- **检查更新**：启动时静默检查、在「我的 → 检查更新」可手动检查；读取 GitHub Releases 最新 `tag_name` 与 `.apk` asset，与本地 `versionName` 比较，发现新版本弹窗显示更新说明并跳转下载 APK。
+- **检查更新 / 应用内升级**：启动时静默检查、在「我的 → 检查更新」可手动检查；读取 GitHub Releases 最新 `tag_name` 与 `.apk` asset，与本地 `versionName` 比较，发现新版本弹窗显示更新说明。点「下载更新」后在 App 内直接下载并显示实时进度（百分比 + 已下载/总大小），支持取消；下载完成自动拉起系统安装界面，覆盖安装完成后自动删除下载的安装包。若 GitHub 主站下载失败，自动回退到 `api.github.com` 的 asset 端点；仍失败才提供「用浏览器下载」兜底。
 
 - **首页**：找剧AI 推荐流（`feed/home`）+ 频道（推荐 / 电视剧 / 电影 / 动漫 / 综艺 / 短剧）三列海报卡片、加载更多。
 - **搜索**：关键词搜索（`/v1/browse/catalog?q=`）、搜索历史、热门「推荐搜索」标签（点一下直接搜）、结果列表。
@@ -38,8 +38,8 @@
 
 ## 安装
 
-- APK：`dist/zhaozhaokan-v0.1.1.apk`（minSdk 26 / Android 8.0+，targetSdk 34）。
-- `adb install -r dist/zhaozhaokan-v0.1.1.apk`，或把 APK 传到手机点击安装（允许“安装未知来源应用”）。
+- APK：`dist/zhaozhaokan-v0.1.5.apk`（minSdk 26 / Android 8.0+，targetSdk 34）。
+- `adb install -r dist/zhaozhaokan-v0.1.5.apk`，或把 APK 传到手机点击安装（允许“安装未知来源应用”）。
 - 自签名测试证书（`keystore/zhaoju.jks`，alias `zhaoju`，store/key 密码 `zhaoju123456`）；正式分发请替换成自己的签名。
 
 ## 真机验证记录（OnePlus PKG110 · Android 17 · 1080×2376）
@@ -96,7 +96,7 @@ zhaozhaokan/
 发布新版本（源码 + tag + Release + APK asset 一并上传 GitHub，凭证从 Git Credential Manager 运行时读取，脚本不保存 token）：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File dev/publish-github.ps1 -Version 0.1.1
+powershell -ExecutionPolicy Bypass -File dev/publish-github.ps1 -Version 0.1.6
 ```
 
 先把 `AndroidManifest.xml` 的 `android:versionName` / `versionCode` 改成新版本，脚本会重建 APK、提交、打 `vX.Y.Z` tag、创建 Release 并上传 `zhaozhaokan-vX.Y.Z.apk`；App 内的检查更新会自动提示升级。注意保持 `keystore/` 里的签名证书不变，否则旧版本无法覆盖升级。
