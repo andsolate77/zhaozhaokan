@@ -2,8 +2,14 @@ package com.zhaoju.player;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.DownloadManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.database.Cursor;
 import android.net.Uri;
+import android.os.Environment;
 import android.util.Log;
 
 import org.json.JSONArray;
@@ -115,15 +121,7 @@ public class UpdateChecker {
                                     .setMessage(msg)
                                     .setNegativeButton("稍后", null)
                                     .setPositiveButton("下载更新", (d, w) -> {
-                                        if (url != null && !url.isEmpty()) {
-                                            try {
-                                                act.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-                                            } catch (Exception e) {
-                                                Ui.toast(act, "无法打开下载链接");
-                                            }
-                                        } else {
-                                            Ui.toast(act, "该版本未提供 APK 下载");
-                                        }
+                                        downloadAndInstall(act, url, tag);
                                     })
                                     .show();
                         } catch (Exception e) {
@@ -133,5 +131,73 @@ public class UpdateChecker {
                 });
             }
         });
+    }
+
+    /** Download the APK in-app and launch the system installer when it finishes. */
+    private static void downloadAndInstall(final Activity act, final String url, String tag) {
+        if (url == null || url.isEmpty()) {
+            Ui.toast(act, "该版本未提供 APK 下载");
+            return;
+        }
+        try {
+            DownloadManager.Request req = new DownloadManager.Request(Uri.parse(url));
+            req.setTitle("找找看 " + tag);
+            req.setDescription("正在下载安装包");
+            req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "zhaozhaokan-" + tag + ".apk");
+            req.setMimeType("application/vnd.android.package-archive");
+            final DownloadManager dm = (DownloadManager) act.getSystemService(Context.DOWNLOAD_SERVICE);
+            final long id = dm.enqueue(req);
+            Ui.toast(act, "开始下载更新…");
+
+            final Context app = act.getApplicationContext();
+            app.registerReceiver(new BroadcastReceiver() {
+                @Override
+                public void onReceive(Context c, Intent i) {
+                    long done = i.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
+                    if (done != id) return;
+                    try {
+                        app.unregisterReceiver(this);
+                    } catch (Exception ignored) {
+                    }
+                    DownloadManager.Query q = new DownloadManager.Query();
+                    q.setFilterById(id);
+                    int status = -1;
+                    Cursor cur = dm.query(q);
+                    if (cur != null) {
+                        if (cur.moveToFirst()) {
+                            int col = cur.getColumnIndex(DownloadManager.COLUMN_STATUS);
+                            if (col >= 0) status = cur.getInt(col);
+                        }
+                        cur.close();
+                    }
+                    if (status == DownloadManager.STATUS_SUCCESSFUL) {
+                        try {
+                            Uri apk = dm.getUriForDownloadedFile(id);
+                            Intent ins = new Intent(Intent.ACTION_VIEW);
+                            ins.setDataAndType(apk, "application/vnd.android.package-archive");
+                            ins.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            c.startActivity(ins);
+                            Ui.toast(c, "下载完成，请点击安装");
+                        } catch (Exception e) {
+                            fallbackBrowser(act, url);
+                        }
+                    } else {
+                        Ui.toast(c, "下载失败，改用浏览器下载");
+                        fallbackBrowser(act, url);
+                    }
+                }
+            }, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
+        } catch (Exception e) {
+            fallbackBrowser(act, url);
+        }
+    }
+
+    private static void fallbackBrowser(Activity act, String url) {
+        try {
+            act.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (Exception e) {
+            Ui.toast(act, "无法打开下载链接");
+        }
     }
 }
