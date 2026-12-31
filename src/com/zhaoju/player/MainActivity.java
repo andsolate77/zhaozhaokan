@@ -191,6 +191,7 @@ public class MainActivity extends Activity {
         updateChrome();
         load(true);
         UpdateChecker.check(this, true); // silent startup check via GitHub Releases
+        UpdateDownloader.cleanupStale(this); // remove abandoned installers older than a day
     }
 
     private TextView navItem(String label, boolean active, View.OnClickListener l) {
