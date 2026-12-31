@@ -20,7 +20,7 @@ import java.util.Map;
 public class UpdateChecker {
 
     public static final String GITHUB_OWNER = "andsolate77";
-    public static final String GITHUB_REPO = "zhaoju-player";
+    public static final String GITHUB_REPO = "zhaozhaokan";
     private static final String API = "https://api.github.com/repos/" + GITHUB_OWNER + "/" + GITHUB_REPO + "/releases/latest";
 
     public static String currentVersion(Activity act) {

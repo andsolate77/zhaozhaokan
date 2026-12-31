@@ -1,10 +1,10 @@
-# 找剧播放器（zhaoju-player）v0.1.0
+# 找找看（zhaozhaokan）v0.1.1
 
-仿照 [zhaoju1.com](https://zhaoju1.com/)（找剧AI）深色风格实现的 Android 原生在线视频客户端。纯 Java + 原生控件，不依赖 AndroidX / Gradle，APK 约 77 KB。
+仿照 [zhaoju1.com](https://zhaoju1.com/)（找剧AI）资源、B 站风格 UI 实现的 Android 原生在线视频客户端。纯 Java + 原生控件，不依赖 AndroidX / Gradle。
 
 > 初版，个人学习与自用测试。
 
-仓库：<https://github.com/andsolate77/zhaoju-player>　|　下载最新版：<https://github.com/andsolate77/zhaoju-player/releases/latest>
+仓库：<https://github.com/andsolate77/zhaozhaokan>　|　下载最新版：<https://github.com/andsolate77/zhaozhaokan/releases/latest>
 
 ## 截图
 
@@ -16,7 +16,7 @@
 |---|---|
 | ![播放器](docs/screenshots/player.png) | ![搜索](docs/screenshots/search.png) |
 
-## 功能（v0.1.0）
+## 功能（v0.1.1）
 
 - **检查更新**：启动时静默检查、在「我的 → 检查更新」可手动检查；读取 GitHub Releases 最新 `tag_name` 与 `.apk` asset，与本地 `versionName` 比较，发现新版本弹窗显示更新说明并跳转下载 APK。
 
@@ -38,8 +38,8 @@
 
 ## 安装
 
-- APK：`dist/zhaoju-player-v0.1.0.apk`（minSdk 26 / Android 8.0+，targetSdk 34）。
-- `adb install -r dist/zhaoju-player-v0.1.0.apk`，或把 APK 传到手机点击安装（允许“安装未知来源应用”）。
+- APK：`dist/zhaozhaokan-v0.1.1.apk`（minSdk 26 / Android 8.0+，targetSdk 34）。
+- `adb install -r dist/zhaozhaokan-v0.1.1.apk`，或把 APK 传到手机点击安装（允许“安装未知来源应用”）。
 - 自签名测试证书（`keystore/zhaoju.jks`，alias `zhaoju`，store/key 密码 `zhaoju123456`）；正式分发请替换成自己的签名。
 
 ## 真机验证记录（OnePlus PKG110 · Android 17 · 1080×2376）
@@ -65,7 +65,7 @@
 ## 工程结构
 
 ```
-zhaoju-player/
+zhaozhaokan/
 ├─ AndroidManifest.xml
 ├─ build.ps1                 # 无 Gradle 构建脚本（aapt2/javac/d8/zipalign/apksigner）
 ├─ build/add_dex.py          # 把 classes.dex 打进 aapt2 生成的 APK
@@ -99,7 +99,7 @@ zhaoju-player/
 powershell -ExecutionPolicy Bypass -File dev/publish-github.ps1 -Version 0.1.1
 ```
 
-先把 `AndroidManifest.xml` 的 `android:versionName` / `versionCode` 改成新版本，脚本会重建 APK、提交、打 `v0.1.1` tag、创建 Release 并上传 `zhaoju-player-v0.1.1.apk`；App 内的检查更新会自动提示升级。
+先把 `AndroidManifest.xml` 的 `android:versionName` / `versionCode` 改成新版本，脚本会重建 APK、提交、打 `vX.Y.Z` tag、创建 Release 并上传 `zhaozhaokan-vX.Y.Z.apk`；App 内的检查更新会自动提示升级。注意保持 `keystore/` 里的签名证书不变，否则旧版本无法覆盖升级。
 
 依赖（本机放在 `E:\ds\work\toolchain`，如换机器请改 `build.ps1` 顶部路径）：
 
@@ -109,7 +109,7 @@ powershell -ExecutionPolicy Bypass -File dev/publish-github.ps1 -Version 0.1.1
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File build.ps1
-# 流程: aapt2 compile -> aapt2 link -> javac(-source/-target 8) -> d8 -> 写入 classes.dex -> zipalign -> apksigner(v2/v3) -> 输出 dist/zhaoju-player-v0.1.0.apk
+# 流程: aapt2 compile -> aapt2 link -> javac(-source/-target 8) -> d8 -> 写入 classes.dex -> zipalign -> apksigner(v2/v3) -> 输出 dist/zhaozhaokan-v<versionName>.apk
 ```
 
 说明：编译时未用 `android.jar` 作 bootclasspath（javac 8 需要 JDK 的 `LambdaMetafactory`），而是用 JDK 自身类库 + `android.jar` 作 classpath；运行时只用到 Android API 26+ 与 java.* 标准库。
