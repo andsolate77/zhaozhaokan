@@ -4,6 +4,8 @@
 
 > 初版，个人学习与自用测试。
 
+仓库：<https://github.com/andsolate77/zhaoju-player>　|　下载最新版：<https://github.com/andsolate77/zhaoju-player/releases/latest>
+
 ## 截图
 
 | 首页 | 播放页 |
@@ -15,6 +17,8 @@
 | ![播放器](docs/screenshots/player.png) | ![搜索](docs/screenshots/search.png) |
 
 ## 功能（v0.1.0）
+
+- **检查更新**：启动时静默检查、在「我的 → 检查更新」可手动检查；读取 GitHub Releases 最新 `tag_name` 与 `.apk` asset，与本地 `versionName` 比较，发现新版本弹窗显示更新说明并跳转下载 APK。
 
 - **首页**：找剧AI 推荐流（`feed/home`）+ 频道（推荐 / 电视剧 / 电影 / 动漫 / 综艺 / 短剧）三列海报卡片、加载更多。
 - **搜索**：关键词搜索（`/v1/browse/catalog?q=`）、搜索历史、热门「推荐搜索」标签（点一下直接搜）、结果列表。
@@ -88,6 +92,14 @@ zhaoju-player/
 ```
 
 ## 构建
+
+发布新版本（源码 + tag + Release + APK asset 一并上传 GitHub，凭证从 Git Credential Manager 运行时读取，脚本不保存 token）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev/publish-github.ps1 -Version 0.1.1
+```
+
+先把 `AndroidManifest.xml` 的 `android:versionName` / `versionCode` 改成新版本，脚本会重建 APK、提交、打 `v0.1.1` tag、创建 Release 并上传 `zhaoju-player-v0.1.1.apk`；App 内的检查更新会自动提示升级。
 
 依赖（本机放在 `E:\ds\work\toolchain`，如换机器请改 `build.ps1` 顶部路径）：
 
