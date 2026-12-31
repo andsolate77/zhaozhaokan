@@ -6,16 +6,6 @@
 
 仓库：<https://github.com/andsolate77/zhaoju-player>　|　下载最新版：<https://github.com/andsolate77/zhaoju-player/releases/latest>
 
-## 截图
-
-| 首页 | 播放页 |
-|---|---|
-| ![首页](docs/screenshots/home.png) | ![播放页](docs/screenshots/detail.png) |
-
-| 播放器（弹幕 / 倍速 / 线路） | 搜索（推荐搜索 + 结果） |
-|---|---|
-| ![播放器](docs/screenshots/player.png) | ![搜索](docs/screenshots/search.png) |
-
 ## 功能（v0.1.0）
 
 - **检查更新**：启动时静默检查、在「我的 → 检查更新」可手动检查；读取 GitHub Releases 最新 `tag_name` 与 `.apk` asset，与本地 `versionName` 比较，发现新版本弹窗显示更新说明并跳转下载 APK。
