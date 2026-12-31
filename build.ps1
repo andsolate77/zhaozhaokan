@@ -1,4 +1,4 @@
-﻿# Manual Android build for zhaoju-player (no Gradle / no AndroidX).
+# Manual Android build for zhaozhaokan (no Gradle / no AndroidX).
 # Requires: JDK 17, Android SDK platform android-35, build-tools 35.0.0.
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
@@ -54,7 +54,10 @@ if (-not (Test-Path $ks)) {
     & "$jdk\bin\keytool.exe" -genkeypair -keystore $ks -storetype PKCS12 -alias zhaoju -keyalg RSA -keysize 2048 -validity 10000 -storepass zhaoju123456 -keypass zhaoju123456 -dname "CN=Zhaoju Player, O=ZhaojuPlayer, C=CN"
     if ($LASTEXITCODE -ne 0) { throw 'keytool failed' }
 }
-$apk = Join-Path $dist 'zhaoju-player-v0.1.0.apk'
+$manifest = Get-Content (Join-Path $root 'AndroidManifest.xml') -Raw -Encoding UTF8
+$ver = ([regex]::Match($manifest, 'android:versionName="([^"]+)"')).Groups[1].Value
+if (-not $ver) { $ver = '0.1.1' }
+$apk = Join-Path $dist "zhaozhaokan-v$ver.apk"
 & "$bt\apksigner.bat" sign --ks $ks --ks-key-alias zhaoju --ks-pass pass:zhaoju123456 --key-pass pass:zhaoju123456 --out $apk "$out\app-aligned.apk"
 if ($LASTEXITCODE -ne 0) { throw 'apksigner sign failed' }
 

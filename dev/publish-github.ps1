@@ -1,6 +1,6 @@
 param(
     [string]$Version = '0.1.0',
-    [string]$Repo = 'zhaoju-player'
+    [string]$Repo = 'zhaozhaokan'
 )
 
 # Publish a new version to GitHub Releases.
@@ -9,7 +9,7 @@ param(
 # Requires a token with the "repo" scope (GCM already stores one on this machine).
 $ErrorActionPreference = 'Continue' # git emits harmless CRLF warnings on stderr
 $root = Split-Path -Parent $PSScriptRoot
-$apk = Join-Path $root "dist/zhaoju-player-v$Version.apk"
+$apk = Join-Path $root "dist/zhaozhaokan-v$Version.apk"
 $tag = "v$Version"
 
 $cred = ("protocol=https`nhost=github.com`n" | & git credential fill 2>&1 | Out-String)
@@ -57,11 +57,11 @@ try {
 # Replace the APK asset if it already exists.
 $assets = Invoke-RestMethod -Uri "$base/releases/$($rel.id)/assets" -Headers $h -TimeoutSec 30
 foreach ($a in $assets) {
-    if ($a.name -eq "zhaoju-player-v$Version.apk") {
+    if ($a.name -eq "zhaozhaokan-v$Version.apk") {
         Invoke-RestMethod -Method Delete -Uri "$base/releases/assets/$($a.id)" -Headers $h -TimeoutSec 30 *> $null
     }
 }
 $up = @{ Authorization = 'Bearer ' + $token; 'User-Agent' = 'zhaoju-player'; Accept = 'application/vnd.github+json'; 'Content-Type' = 'application/vnd.android.package-archive' }
-$asset = Invoke-RestMethod -Method Post -Uri "https://uploads.github.com/repos/$owner/$Repo/releases/$($rel.id)/assets?name=zhaoju-player-v$Version.apk" -Headers $up -InFile $apk -TimeoutSec 180
+$asset = Invoke-RestMethod -Method Post -Uri "https://uploads.github.com/repos/$owner/$Repo/releases/$($rel.id)/assets?name=zhaozhaokan-v$Version.apk" -Headers $up -InFile $apk -TimeoutSec 180
 Write-Host "Uploaded: $($asset.browser_download_url)"
 Write-Host "Release: https://github.com/$owner/$Repo/releases/tag/$tag"
