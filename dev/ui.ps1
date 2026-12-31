@@ -1,7 +1,7 @@
 param([string]$Match = "", [switch]$List, [int]$Wait = 0, [switch]$Shot, [string]$ShotName = "shot")
 $adb = 'E:\ds\work\toolchain\android-sdk\platform-tools\adb.exe'
 $env:TEMP = 'E:\ds\work\adb-tmp'; $env:TMP = 'E:\ds\work\adb-tmp'; $env:ANDROID_ADB_SERVER_PORT = '5038'
-$out = 'E:\ds\zhaoju-player\out\device'
+$out = 'E:\ds\zhaozhaokan\out\device'
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 if ($Wait) { Start-Sleep -Milliseconds $Wait }
 & $adb -s 68cb309b shell uiautomator dump /sdcard/zz_ui.xml *> $null

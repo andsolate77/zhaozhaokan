@@ -15,7 +15,7 @@ $tag = "v$Version"
 $cred = ("protocol=https`nhost=github.com`n" | & git credential fill 2>&1 | Out-String)
 $token = (($cred -split "`r?`n" | Where-Object { $_ -match '^password=' } | Select-Object -First 1) -replace '^password=', '').Trim()
 if (-not $token) { throw 'No GitHub credential found. Run: git credential approve, or gh auth login' }
-$h = @{ Authorization = 'Bearer ' + $token; 'User-Agent' = 'zhaoju-player'; Accept = 'application/vnd.github+json' }
+$h = @{ Authorization = 'Bearer ' + $token; 'User-Agent' = 'zhaozhaokan'; Accept = 'application/vnd.github+json' }
 $me = Invoke-RestMethod -Uri 'https://api.github.com/user' -Headers $h -TimeoutSec 30
 $owner = $me.login
 $base = "https://api.github.com/repos/$owner/$Repo"
@@ -49,7 +49,7 @@ try {
     $rel = Invoke-RestMethod -Uri "$base/releases/tags/$tag" -Headers $h -TimeoutSec 30
     Write-Host "Reusing existing release $tag"
 } catch {
-    $body = @{ tag_name = $tag; name = "$tag zhaoju-player"; body = "Release $tag"; draft = $false; prerelease = $false } | ConvertTo-Json
+    $body = @{ tag_name = $tag; name = "$tag zhaozhaokan"; body = "Release $tag"; draft = $false; prerelease = $false } | ConvertTo-Json
     $rel = Invoke-RestMethod -Method Post -Uri "$base/releases" -Headers $h -Body $body -ContentType 'application/json' -TimeoutSec 40
     Write-Host "Created release $tag"
 }
@@ -61,7 +61,7 @@ foreach ($a in $assets) {
         Invoke-RestMethod -Method Delete -Uri "$base/releases/assets/$($a.id)" -Headers $h -TimeoutSec 30 *> $null
     }
 }
-$up = @{ Authorization = 'Bearer ' + $token; 'User-Agent' = 'zhaoju-player'; Accept = 'application/vnd.github+json'; 'Content-Type' = 'application/vnd.android.package-archive' }
+$up = @{ Authorization = 'Bearer ' + $token; 'User-Agent' = 'zhaozhaokan'; Accept = 'application/vnd.github+json'; 'Content-Type' = 'application/vnd.android.package-archive' }
 $asset = Invoke-RestMethod -Method Post -Uri "https://uploads.github.com/repos/$owner/$Repo/releases/$($rel.id)/assets?name=zhaozhaokan-v$Version.apk" -Headers $up -InFile $apk -TimeoutSec 180
 Write-Host "Uploaded: $($asset.browser_download_url)"
 Write-Host "Release: https://github.com/$owner/$Repo/releases/tag/$tag"
