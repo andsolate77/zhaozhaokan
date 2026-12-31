@@ -1,4 +1,4 @@
-# 找找看（zhaozhaokan）v0.1.5
+# 找找看（zhaozhaokan）v0.1.6
 
 仿照 [zhaoju1.com](https://zhaoju1.com/)（找剧AI）资源、B 站风格 UI 实现的 Android 原生在线视频客户端。纯 Java + 原生控件，不依赖 AndroidX / Gradle。
 
@@ -6,19 +6,12 @@
 
 仓库：<https://github.com/andsolate77/zhaozhaokan>　|　下载最新版：<https://github.com/andsolate77/zhaozhaokan/releases/latest>
 
-## 截图
-
-| 首页 | 播放页 |
-|---|---|
-| ![首页](docs/screenshots/home.png) | ![播放页](docs/screenshots/detail.png) |
-
-| 播放器（弹幕 / 倍速 / 线路） | 搜索（推荐搜索 + 结果） |
-|---|---|
-| ![播放器](docs/screenshots/player.png) | ![搜索](docs/screenshots/search.png) |
-
-## 功能（v0.1.5）
+## 功能（v0.1.6）
 
 - **检查更新 / 应用内升级**：启动时静默检查、在「我的 → 检查更新」可手动检查；读取 GitHub Releases 最新 `tag_name` 与 `.apk` asset，与本地 `versionName` 比较，发现新版本弹窗显示更新说明。点「下载更新」后在 App 内直接下载并显示实时进度（百分比 + 已下载/总大小），支持取消；下载完成自动拉起系统安装界面，覆盖安装完成后自动删除下载的安装包。若 GitHub 主站下载失败，自动回退到 `api.github.com` 的 asset 端点；仍失败才提供「用浏览器下载」兜底。
+
+- **我的页面**：观看历史改为**横向可左右滑动的卡片**（海报 + 片名 + 集数 + 观看进度），下方依次为「检查更新」与「清理缓存」。清理缓存显示当前占用，清理海报磁盘缓存、临时文件与更新包残留，并清空内存图片 LRU；**不删除观看历史、登录状态与设置**。
+- **图标**：粉色圆角底 + 白色单字「找」，采用 B 站图标字标同款的现代黑体体系（微软雅黑 Bold），字号按画布自适应；由 `dev/make-icon.ps1` 生成。
 
 - **首页**：找剧AI 推荐流（`feed/home`）+ 频道（推荐 / 电视剧 / 电影 / 动漫 / 综艺 / 短剧）三列海报卡片、加载更多。
 - **搜索**：关键词搜索（`/v1/browse/catalog?q=`）、搜索历史、热门「推荐搜索」标签（点一下直接搜）、结果列表。
@@ -38,8 +31,8 @@
 
 ## 安装
 
-- APK：`dist/zhaozhaokan-v0.1.5.apk`（minSdk 26 / Android 8.0+，targetSdk 34）。
-- `adb install -r dist/zhaozhaokan-v0.1.5.apk`，或把 APK 传到手机点击安装（允许“安装未知来源应用”）。
+- APK：`dist/zhaozhaokan-v0.1.6.apk`（minSdk 26 / Android 8.0+，targetSdk 34）。
+- `adb install -r dist/zhaozhaokan-v0.1.6.apk`，或把 APK 传到手机点击安装（允许“安装未知来源应用”）。
 - 自签名测试证书（`keystore/zhaoju.jks`，alias `zhaoju`，store/key 密码 `zhaoju123456`）；正式分发请替换成自己的签名。
 
 ## 真机验证记录（OnePlus PKG110 · Android 17 · 1080×2376）
@@ -55,6 +48,9 @@
 - 弹幕：加载并滚动显示（第1集 ~1.7 万条分片）、开关关闭/开启（按钮变色 + 弹幕消失/恢复）；
 - 未登录发送弹幕 → 提示并跳转「我的账号」登录页；登录页空提交校验「请输入账号」；
 - 手动切换来源（找剧AI ↔ 最大资源 MacCMS）后首页、播放全链路可用；来源管理页展示/切换/删除/添加表单；
+- 应用内升级全链路：检查更新 → 下载进度（百分比 + 已下载/总大小）→ 自动拉起系统安装界面 → 覆盖安装 → 自动删除安装包 → 再次检查显示「已是最新版本」；
+- 「我的」页：横向可滑动的观看历史卡片、检查更新 / 清理缓存入口；清理缓存实测释放 11.5 MB（缓存占用变为 0 B），观看历史与登录状态保留；
+- 启动图标：粉色底白色单字「找」；
 - 全程无 FATAL / crash 日志。
 
 **未能在真机自动验证的部分（实现完成，需你手动确认）**：
@@ -76,7 +72,7 @@ zhaozhaokan/
 │  ├─ SearchActivity.java    # 搜索（历史、推荐搜索、结果列表）
 │  ├─ PlayerActivity.java    # 播放器（自行加载详情/续播、四块 tab、竖屏/全屏、抽屉、自动换线、弹幕、手势）
 │  ├─ DanmakuView.java       # 弹幕渲染（轨道、滚动/固定、追帧、seek）
-│  ├─ AccountActivity.java   # 我的账号（登录/退出/错误提示）
+│  ├─ AccountActivity.java   # 我的账号（登录/退出、横向观看历史、检查更新/清理缓存）
 │  ├─ SourcesActivity.java   # 视频来源管理（切换/添加/删除）
 │  ├─ Zhaoju.java            # 找剧AI 签名 API 客户端（HMAC 头、Cookie、接口方法）
 │  ├─ Maccms.java            # MacCMS 采集接口适配器
@@ -84,10 +80,16 @@ zhaozhaokan/
 │  ├─ Models.java            # Movie/Episode/LineOption/Source/DetailData/弹幕项
 │  ├─ Http.java / Net.java   # HttpURLConnection(gzip) / 线程池+主线程 Handler
 │  ├─ ImageLoader.java       # 海报异步加载（内存 LRU + 磁盘缓存）
+│  ├─ CacheCleaner.java      # 缓存统计与清理（海报缓存/临时文件/更新包残留）
+│  ├─ UpdateChecker.java     # GitHub Releases 检查更新
+│  ├─ UpdateDownloader.java  # App 内下载（进度/安装/清理）
+│  ├─ ApkProvider.java       # 供系统安装器读取私有目录 APK
+│  ├─ UpdateCleanupReceiver.java # 安装完成后删除安装包
 │  ├─ Prefs.java             # SharedPreferences（来源/Cookie/用户/线路偏好/搜索历史/倍速）
 │  └─ Ui.java                # 深色主题程序化 UI 小工具
 ├─ dev/ui.ps1                # 真机 UI 自动化辅助（uiautomator dump + tap by text）
-├─ docs/screenshots/
+├─ dev/make-icon.ps1         # 生成启动图标
+├─ dev/publish-github.ps1    # 一键发布（构建/提交/tag/Release/上传 APK）
 └─ out/ , dist/              # 构建中间产物与输出 APK
 ```
 
@@ -96,7 +98,7 @@ zhaozhaokan/
 发布新版本（源码 + tag + Release + APK asset 一并上传 GitHub，凭证从 Git Credential Manager 运行时读取，脚本不保存 token）：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File dev/publish-github.ps1 -Version 0.1.6
+powershell -ExecutionPolicy Bypass -File dev/publish-github.ps1 -Version 0.1.7
 ```
 
 先把 `AndroidManifest.xml` 的 `android:versionName` / `versionCode` 改成新版本，脚本会重建 APK、提交、打 `vX.Y.Z` tag、创建 Release 并上传 `zhaozhaokan-vX.Y.Z.apk`；App 内的检查更新会自动提示升级。注意保持 `keystore/` 里的签名证书不变，否则旧版本无法覆盖升级。

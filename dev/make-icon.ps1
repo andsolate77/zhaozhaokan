@@ -1,15 +1,15 @@
 param([int]$Size = 256, [string]$Out = '')
 
-# Launcher icon: pink background, big "找" on its own line, smaller "找看" below,
-# white anime-style rounded font (HuaWen HuPo). All non-ASCII built from code points
-# so Windows PowerShell 5.1 (GBK script reading) cannot corrupt the strings.
+# Launcher icon: pink rounded background, single white "找" character, centered and auto-fitted.
+# Font: Microsoft YaHei Bold (the modern sans family bilibili uses in its CSS font stack /
+# brand guidelines Noto Sans family). All non-ASCII built from code points so Windows
+# PowerShell 5.1 (GBK script reading) cannot corrupt the strings.
 Add-Type -AssemblyName System.Drawing
 if (-not $Out) { $Out = Join-Path (Split-Path -Parent $PSScriptRoot) 'res/mipmap-xxxhdpi/ic_launcher.png' }
 
 $size = $Size
 $zhao = [string][char]0x627E
-$kan = [string][char]0x770B
-$fontName = ([string][char]0x534E) + ([string][char]0x6587) + ([string][char]0x7425) + ([string][char]0x73C0)
+$fontName = ([string][char]0x5FAE) + ([string][char]0x8F6F) + ([string][char]0x96C5) + ([string][char]0x9ED1) # 微软雅黑
 
 $bmp = New-Object System.Drawing.Bitmap($size, $size)
 $g = [System.Drawing.Graphics]::FromImage($bmp)
@@ -17,6 +17,7 @@ $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
 $g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAliasGridFit
 $g.Clear([System.Drawing.Color]::Transparent)
 
+# Bilibili-pink rounded square with a subtle vertical gradient.
 $r = [single]($size * 0.22)
 $d = 2 * $r
 $p = New-Object System.Drawing.Drawing2D.GraphicsPath
@@ -32,35 +33,28 @@ $brush = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
 $g.FillPath($brush, $p)
 
 $white = [System.Drawing.Color]::White
-$shadow = [System.Drawing.Color]::FromArgb(60, 150, 40, 80)
 $sf = New-Object System.Drawing.StringFormat
 $sf.Alignment = [System.Drawing.StringAlignment]::Center
 $sf.LineAlignment = [System.Drawing.StringAlignment]::Center
 
-function Draw-Fit([string]$text, [single]$wantPx, [single]$maxW, [single]$y, [single]$h) {
+function Draw-Fit([string]$text, [single]$wantPx, [single]$maxW, [single]$maxH) {
     $px = $wantPx
-    $f = New-Object System.Drawing.Font($script:fontName, $px, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+    $f = New-Object System.Drawing.Font($script:fontName, $px, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
     $m = $script:g.MeasureString($text, $f)
-    if ($m.Width -gt $maxW) {
-        $px = [single]($px * $maxW / $m.Width)
+    $scale = [Math]::Min(1.0, [Math]::Min($maxW / $m.Width, $maxH / $m.Height))
+    if ($scale -lt 1.0) {
+        $px = [single]($px * $scale)
         $f.Dispose()
-        $f = New-Object System.Drawing.Font($script:fontName, $px, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+        $f = New-Object System.Drawing.Font($script:fontName, $px, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
     }
-    $w = [single]($script:size - 4)
-    $y2 = [single]($y + 3)
-    $rect = New-Object System.Drawing.RectangleF(2, $y, $w, $h)
-    $rectShadow = New-Object System.Drawing.RectangleF(4, $y2, $w, $h)
-    $sb = New-Object System.Drawing.SolidBrush($script:shadow)
+    $rect = New-Object System.Drawing.RectangleF(0, 0, [single]$script:size, [single]$script:size)
     $wb = New-Object System.Drawing.SolidBrush($script:white)
-    $script:g.DrawString($text, $f, $sb, $rectShadow, $script:sf)
     $script:g.DrawString($text, $f, $wb, $rect, $script:sf)
-    $f.Dispose(); $sb.Dispose(); $wb.Dispose()
+    $f.Dispose(); $wb.Dispose()
 }
 
-# Line 1: single big character on its own line
-Draw-Fit $zhao ([single]($size * 0.44)) ([single]($size * 0.76)) ([single]($size * 0.04)) ([single]($size * 0.56))
-# Line 2: two smaller characters, auto-fitted to width
-Draw-Fit ($zhao + $kan) ([single]($size * 0.23)) ([single]($size * 0.72)) ([single]($size * 0.60)) ([single]($size * 0.32))
+# One character only, centered, auto-fitted to both canvas width and height.
+Draw-Fit $zhao ([single]($size * 0.80)) ([single]($size * 0.80)) ([single]($size * 0.78))
 
 $bmp.Save($Out, [System.Drawing.Imaging.ImageFormat]::Png)
 $g.Dispose(); $bmp.Dispose(); $p.Dispose(); $brush.Dispose()

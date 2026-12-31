@@ -64,6 +64,11 @@ public class ImageLoader {
         });
     }
 
+    /** Drop all decoded bitmaps held in memory (called by CacheCleaner). */
+    public static void clearMemoryCache() {
+        MEM.evictAll();
+    }
+
     private static String md5(String s) {
         try {
             MessageDigest md = MessageDigest.getInstance("MD5");

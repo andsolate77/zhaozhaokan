@@ -1,6 +1,7 @@
 package com.zhaoju.player;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.graphics.Bitmap;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -12,6 +13,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -289,7 +291,6 @@ public class AccountActivity extends Activity {
 
     private void buildLoggedIn(JSONObject u) {
         String name = u.optString("display_name", "用户");
-        String uid = u.optString("id", "");
 
         LinearLayout head = new LinearLayout(this);
         head.setOrientation(LinearLayout.HORIZONTAL);
@@ -308,39 +309,26 @@ public class AccountActivity extends Activity {
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         clp.leftMargin = Ui.dp(this, 16);
         head.addView(col, clp);
-        col.addView(Ui.tv(this, name, 21f, Ui.TEXT, true));
-        TextView uidView = Ui.tv(this, "UID：" + uid, 12f, Ui.TEXT3, false);
-        LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        ulp.topMargin = Ui.dp(this, 6);
-        col.addView(uidView, ulp);
+
+        // Account name and logout share one row: logout sits on the right, aligned with the name.
+        LinearLayout nameRow = new LinearLayout(this);
+        nameRow.setOrientation(LinearLayout.HORIZONTAL);
+        nameRow.setGravity(Gravity.CENTER_VERTICAL);
+        col.addView(nameRow, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        nameRow.addView(Ui.tv(this, name, 21f, Ui.TEXT, true),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        final TextView logoutBtn = Ui.button(this, "退出登录", Ui.SURFACE2, Ui.RED);
+        logoutBtn.setTextSize(13f);
+        logoutBtn.setPadding(Ui.dp(this, 12), Ui.dp(this, 7), Ui.dp(this, 12), Ui.dp(this, 7));
+        nameRow.addView(logoutBtn);
+
         TextView status = Ui.tv(this, "● 已登录 · 会话有效", 12.5f, Ui.ACCENT, true);
         LinearLayout.LayoutParams stlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         stlp.topMargin = Ui.dp(this, 6);
         col.addView(status, stlp);
         content.addView(head);
 
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(Ui.round(Ui.SURFACE, Ui.dp(this, 12)));
-        card.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 16), Ui.dp(this, 14));
-        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        cardLp.topMargin = Ui.dp(this, 26);
-        content.addView(card, cardLp);
-        card.addView(Ui.tv(this, "账号来源", 12f, Ui.TEXT3, false));
-        TextView v1 = Ui.tv(this, src.name + " · " + host, 14f, Ui.TEXT, true);
-        LinearLayout.LayoutParams v1lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        v1lp.topMargin = Ui.dp(this, 6);
-        card.addView(v1, v1lp);
-        TextView v2 = Ui.tv(this, "登录状态保存在本机；发布弹幕时会携带此会话。", 12f, Ui.TEXT2, false);
-        LinearLayout.LayoutParams v2lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        v2lp.topMargin = Ui.dp(this, 8);
-        card.addView(v2, v2lp);
-
-        final TextView logoutBtn = Ui.button(this, "退出登录", Ui.SURFACE2, Ui.RED);
-        logoutBtn.setTextSize(15f);
-        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 46));
-        blp.topMargin = Ui.dp(this, 26);
-        content.addView(logoutBtn, blp);
         logoutBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -485,25 +473,6 @@ public class AccountActivity extends Activity {
     private void buildHistorySection() {
         final List<JSONObject> hist = Prefs.getHistory(this);
 
-        LinearLayout updateRow = new LinearLayout(this);
-        updateRow.setOrientation(LinearLayout.HORIZONTAL);
-        updateRow.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams urlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        urlp.topMargin = Ui.dp(this, 28);
-        content.addView(updateRow, urlp);
-        TextView ver = Ui.tv(this, "当前版本 v" + UpdateChecker.currentVersion(this), 13f, Ui.TEXT2, false);
-        updateRow.addView(ver, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        TextView checkBtn = Ui.button(this, "检查更新", Ui.ACCENT, Ui.ACCENT_DARK);
-        checkBtn.setTextSize(13f);
-        checkBtn.setPadding(Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 14), Ui.dp(this, 8));
-        checkBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                UpdateChecker.check(AccountActivity.this, false);
-            }
-        });
-        updateRow.addView(checkBtn);
-
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
@@ -531,76 +500,141 @@ public class AccountActivity extends Activity {
             LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             elp.topMargin = Ui.dp(this, 12);
             content.addView(empty, elp);
+        } else {
+            HorizontalScrollView hsv = new HorizontalScrollView(this);
+            hsv.setHorizontalScrollBarEnabled(false);
+            LinearLayout strip = new LinearLayout(this);
+            strip.setOrientation(LinearLayout.HORIZONTAL);
+            hsv.addView(strip, new HorizontalScrollView.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            slp.topMargin = Ui.dp(this, 12);
+            content.addView(hsv, slp);
+            for (int i = 0; i < hist.size(); i++) buildHistoryCard(strip, hist.get(i));
+        }
+
+        addActionRow("当前版本 v" + UpdateChecker.currentVersion(this), "检查更新", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                UpdateChecker.check(AccountActivity.this, false);
+            }
+        });
+        addActionRow("缓存占用 " + CacheCleaner.fmt(CacheCleaner.size(this)), "清理缓存", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                confirmClearCache();
+            }
+        });
+    }
+
+    private void addActionRow(String label, String btnText, View.OnClickListener l) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rlp.topMargin = Ui.dp(this, 24);
+        content.addView(row, rlp);
+        row.addView(Ui.tv(this, label, 13f, Ui.TEXT2, false),
+                new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView btn = Ui.button(this, btnText, Ui.ACCENT, Ui.ACCENT_DARK);
+        btn.setTextSize(13f);
+        btn.setPadding(Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 14), Ui.dp(this, 8));
+        btn.setOnClickListener(l);
+        row.addView(btn);
+    }
+
+    private void confirmClearCache() {
+        final long sz = CacheCleaner.size(this);
+        if (sz <= 0) {
+            Ui.toast(this, "暂无缓存可清理");
             return;
         }
+        new AlertDialog.Builder(this)
+                .setTitle("清理缓存")
+                .setMessage("将清理海报缓存、临时文件与更新包残留（约 " + CacheCleaner.fmt(sz)
+                        + "）。\n观看历史、登录状态与设置不会删除。")
+                .setNegativeButton("取消", null)
+                .setPositiveButton("清理", (d, w) -> {
+                    long freed = CacheCleaner.clear(this);
+                    Ui.toast(AccountActivity.this, "已清理 " + CacheCleaner.fmt(freed));
+                    render();
+                })
+                .show();
+    }
 
-        for (int i = 0; i < hist.size(); i++) {
-            final JSONObject h = hist.get(i);
-            final String mid = h.optString("movieId", "");
-            final String sid = h.optString("sourceId", "zhaoju");
-            final String title = h.optString("title", "");
-            final String poster = h.optString("poster", "");
-            final String epTitle = h.optString("epTitle", "");
-            final long pos = h.optLong("positionMs", 0);
-            final long dur = h.optLong("durationMs", 0);
-            if (mid.isEmpty() || title.isEmpty()) continue;
+    /** One horizontally scrollable history card: poster + title + episode + progress. */
+    private void buildHistoryCard(LinearLayout strip, JSONObject h) {
+        final String mid = h.optString("movieId", "");
+        final String sid = h.optString("sourceId", "zhaoju");
+        final String title = h.optString("title", "");
+        final String poster = h.optString("poster", "");
+        final String epTitle = h.optString("epTitle", "");
+        final long pos = h.optLong("positionMs", 0);
+        final long dur = h.optLong("durationMs", 0);
+        if (mid.isEmpty() || title.isEmpty()) return;
 
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setBackground(Ui.round(Ui.SURFACE, Ui.dp(this, 10)));
-            row.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
-            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            rlp.topMargin = Ui.dp(this, 10);
-            content.addView(row, rlp);
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(Ui.round(Ui.SURFACE, Ui.dp(this, 10)));
+        card.setPadding(Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 10));
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                Ui.dp(this, 132), ViewGroup.LayoutParams.WRAP_CONTENT);
+        clp.rightMargin = Ui.dp(this, 10);
+        strip.addView(card, clp);
 
-            FrameLayout posterBox = new FrameLayout(this);
-            posterBox.setBackground(Ui.round(Ui.SURFACE2, Ui.dp(this, 6)));
-            ImageView iv = new ImageView(this);
-            iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            posterBox.addView(iv, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-            ImageLoader.load(poster, iv);
-            row.addView(posterBox, new LinearLayout.LayoutParams(Ui.dp(this, 54), Ui.dp(this, 76)));
+        FrameLayout posterBox = new FrameLayout(this);
+        posterBox.setBackground(Ui.round(Ui.SURFACE2, Ui.dp(this, 6)));
+        ImageView iv = new ImageView(this);
+        iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        posterBox.addView(iv, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        ImageLoader.load(poster, iv);
+        card.addView(posterBox, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 104)));
 
-            LinearLayout col = new LinearLayout(this);
-            col.setOrientation(LinearLayout.VERTICAL);
-            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            clp.leftMargin = Ui.dp(this, 12);
-            row.addView(col, clp);
-            TextView t = Ui.tv(this, title, 15f, Ui.TEXT, true);
-            t.setMaxLines(1);
-            t.setEllipsize(TextUtils.TruncateAt.END);
-            col.addView(t);
-            TextView ep = Ui.tv(this, epTitle, 12f, Ui.TEXT2, false);
-            ep.setMaxLines(1);
-            ep.setEllipsize(TextUtils.TruncateAt.END);
-            LinearLayout.LayoutParams eplp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            eplp.topMargin = Ui.dp(this, 5);
-            col.addView(ep, eplp);
-            String prog;
-            if (dur > 0) {
-                int pct = (int) Math.min(100, Math.max(0, pos * 100 / dur));
-                prog = "已看 " + pct + "% · " + Ui.fmtTime(pos);
-            } else {
-                prog = "看到 " + Ui.fmtTime(pos);
-            }
-            TextView pt = Ui.tv(this, prog, 11.5f, Ui.TEXT3, false);
-            LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            plp.topMargin = Ui.dp(this, 5);
-            col.addView(pt, plp);
+        TextView t = Ui.tv(this, title, 14f, Ui.TEXT, true);
+        t.setMaxLines(1);
+        t.setEllipsize(TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tlp.topMargin = Ui.dp(this, 8);
+        card.addView(t, tlp);
 
-            final Models.Movie m = new Models.Movie();
-            m.sourceId = sid;
-            m.id = mid;
-            m.title = title;
-            m.poster = poster;
-            m.remarks = epTitle;
-            row.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    Repository.openDetail(AccountActivity.this, m, "");
-                }
-            });
+        TextView ep = Ui.tv(this, epTitle, 11.5f, Ui.TEXT2, false);
+        ep.setMaxLines(1);
+        ep.setEllipsize(TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams eplp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        eplp.topMargin = Ui.dp(this, 4);
+        card.addView(ep, eplp);
+
+        String prog;
+        if (dur > 0) {
+            int pct = (int) Math.min(100, Math.max(0, pos * 100 / dur));
+            prog = "已看 " + pct + "% · " + Ui.fmtTime(pos);
+        } else {
+            prog = "看到 " + Ui.fmtTime(pos);
         }
+        TextView pt = Ui.tv(this, prog, 11f, Ui.TEXT3, false);
+        pt.setMaxLines(1);
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        plp.topMargin = Ui.dp(this, 4);
+        card.addView(pt, plp);
+
+        final Models.Movie m = new Models.Movie();
+        m.sourceId = sid;
+        m.id = mid;
+        m.title = title;
+        m.poster = poster;
+        m.remarks = epTitle;
+        card.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Repository.openDetail(AccountActivity.this, m, "");
+            }
+        });
     }
 }
