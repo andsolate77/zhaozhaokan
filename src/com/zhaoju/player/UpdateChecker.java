@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.net.Uri;
+import android.util.Log;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -80,6 +81,8 @@ public class UpdateChecker {
                         try {
                             JSONObject j = new JSONObject(r.body);
                             final String tag = j.optString("tag_name", "");
+                            Log.i("ZJUpdate", "latest=" + tag + " current=" + current
+                                    + " newer=" + isNewer(parseVersion(tag), parseVersion(current)));
                             final String name = j.optString("name", tag);
                             String body = j.optString("body", "");
                             if (body.length() > 600) body = body.substring(0, 600) + "…";

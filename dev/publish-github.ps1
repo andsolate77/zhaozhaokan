@@ -7,7 +7,7 @@ param(
 # Credentials are read at runtime from Git Credential Manager (never stored in this file):
 #   printf "protocol=https\nhost=github.com\n" | git credential fill
 # Requires a token with the "repo" scope (GCM already stores one on this machine).
-$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Continue' # git emits harmless CRLF warnings on stderr
 $root = Split-Path -Parent $PSScriptRoot
 $apk = Join-Path $root "dist/zhaoju-player-v$Version.apk"
 $tag = "v$Version"
@@ -25,9 +25,11 @@ Write-Host "GitHub user: $owner ; repo: $owner/$Repo"
 $checker = Join-Path $root 'src/com/zhaoju/player/UpdateChecker.java'
 $src = Get-Content $checker -Raw -Encoding UTF8
 $src2 = $src -replace 'GITHUB_OWNER = "[^"]*"', ('GITHUB_OWNER = "' + $owner + '"')
-if ($src2 -ne $src) { Set-Content $checker $src2 -Encoding UTF8 -NoNewline }
 $src2 = $src2 -replace 'GITHUB_REPO = "[^"]*"', ('GITHUB_REPO = "' + $Repo + '"')
-Set-Content $checker $src2 -Encoding UTF8 -NoNewline
+if ($src2 -ne $src) {
+    # UTF-8 without BOM: javac rejects a BOM as an illegal character.
+    [System.IO.File]::WriteAllText($checker, $src2, (New-Object System.Text.UTF8Encoding($false)))
+}
 
 # Rebuild the APK (build.ps1 also signs it).
 & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'build.ps1')
@@ -47,7 +49,7 @@ try {
     $rel = Invoke-RestMethod -Uri "$base/releases/tags/$tag" -Headers $h -TimeoutSec 30
     Write-Host "Reusing existing release $tag"
 } catch {
-    $body = @{ tag_name = $tag; name = "$tag 找剧播放器"; body = "Release $tag"; draft = $false; prerelease = $false } | ConvertTo-Json
+    $body = @{ tag_name = $tag; name = "$tag zhaoju-player"; body = "Release $tag"; draft = $false; prerelease = $false } | ConvertTo-Json
     $rel = Invoke-RestMethod -Method Post -Uri "$base/releases" -Headers $h -Body $body -ContentType 'application/json' -TimeoutSec 40
     Write-Host "Created release $tag"
 }
