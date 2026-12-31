@@ -1,0 +1,17 @@
+# Build intermediates
+out/
+*.idsig
+*.log
+
+# Local signing key (build.ps1 regenerates it from scratch)
+keystore/
+
+# Local device-test artifacts
+dev/*.xml
+dev/*.png
+dev/*.jpg
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
