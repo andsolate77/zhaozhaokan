@@ -44,14 +44,27 @@ if (-not $tagExists) { & git -C $root tag -a $tag -m $tag *> $null }
 & git -C $root push -u origin main *> $null
 & git -C $root push origin $tag *> $null
 
-# Create (or reuse) the release.
-try {
-    $rel = Invoke-RestMethod -Uri "$base/releases/tags/$tag" -Headers $h -TimeoutSec 30
+# Create (or reuse) the release. Retry the lookup: a transient timeout must not be
+# mistaken for "release does not exist" (POST would then fail with already_exists).
+$rel = $null
+for ($try = 0; $try -lt 3 -and $null -eq $rel; $try++) {
+    try {
+        $rel = Invoke-RestMethod -Uri "$base/releases/tags/$tag" -Headers $h -TimeoutSec 30
+    } catch {
+        if ($try -lt 2) { Start-Sleep -Seconds 2 }
+    }
+}
+if ($null -ne $rel) {
     Write-Host "Reusing existing release $tag"
-} catch {
+} else {
     $body = @{ tag_name = $tag; name = "$tag zhaozhaokan"; body = "Release $tag"; draft = $false; prerelease = $false } | ConvertTo-Json
-    $rel = Invoke-RestMethod -Method Post -Uri "$base/releases" -Headers $h -Body $body -ContentType 'application/json' -TimeoutSec 40
-    Write-Host "Created release $tag"
+    try {
+        $rel = Invoke-RestMethod -Method Post -Uri "$base/releases" -Headers $h -Body $body -ContentType 'application/json' -TimeoutSec 40
+        Write-Host "Created release $tag"
+    } catch {
+        $rel = Invoke-RestMethod -Uri "$base/releases/tags/$tag" -Headers $h -TimeoutSec 30
+        Write-Host "Reusing existing release $tag"
+    }
 }
 
 # Replace the APK asset if it already exists.
